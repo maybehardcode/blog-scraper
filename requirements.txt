@@ -1,0 +1,10 @@
+# Required
+requests>=2.28
+beautifulsoup4>=4.11
+
+# Optional but recommended:
+#   markdownify -> higher-quality Markdown output
+#   lxml        -> faster, more robust HTML parsing
+# The scraper auto-detects these and falls back gracefully if missing.
+markdownify>=0.11
+lxml>=4.9

@@ -1,0 +1,128 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://example.com/blog-scraper/post.schema.json",
+  "title": "ScrapedBlogPost",
+  "description": "Output contract for blog-scraper. One object per scraped article. The blog front-end consumes this shape.",
+  "type": "object",
+  "required": [
+    "source_url", "canonical_url", "scraped_at", "site", "title",
+    "body", "tags", "word_count", "reading_time_min", "seo", "attribution", "scraper"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "source_url":   { "type": "string", "format": "uri", "description": "Final URL actually fetched (after redirects)." },
+    "canonical_url":{ "type": "string", "format": "uri", "description": "rel=canonical or og:url; the URL to attribute/link back to." },
+    "scraped_at":   { "type": "string", "format": "date-time", "description": "UTC timestamp when scraped (ISO 8601)." },
+    "site": {
+      "type": "object",
+      "description": "Source site identity.",
+      "required": ["name", "domain"],
+      "properties": {
+        "name":   { "type": "string", "description": "og:site_name or domain." },
+        "domain": { "type": "string", "description": "Bare domain, e.g. overtake.gg." }
+      }
+    },
+    "title":               { "type": ["string", "null"], "description": "Primary display title (JSON-LD headline > og:title > <title>)." },
+    "alternative_titles":  { "type": "array", "items": { "type": "string" }, "description": "Other titles found (full name, alt headline, twitter title)." },
+    "excerpt":             { "type": ["string", "null"], "description": "Short summary/description for cards and meta." },
+    "authors": {
+      "type": "array",
+      "description": "Article authors.",
+      "items": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "name": { "type": "string" },
+          "url":  { "type": ["string", "null"], "format": "uri" },
+          "bio":  { "type": ["string", "null"], "description": "Author bio if present on the page." }
+        }
+      }
+    },
+    "published_at": { "type": ["string", "null"], "description": "Publish date (ISO 8601 if available)." },
+    "updated_at":   { "type": ["string", "null"], "description": "Last-modified date (ISO 8601 if available)." },
+    "language":     { "type": ["string", "null"], "description": "Content language, e.g. en-US." },
+    "hero_image": {
+      "type": ["object", "null"],
+      "description": "Lead/cover image.",
+      "properties": {
+        "url":     { "type": "string", "format": "uri" },
+        "alt":     { "type": ["string", "null"] },
+        "caption": { "type": ["string", "null"] }
+      }
+    },
+    "tags":       { "type": "array", "items": { "type": "string" }, "description": "Topic tags." },
+    "categories": { "type": "array", "items": { "type": "string" }, "description": "Section/category from breadcrumbs." },
+    "body": {
+      "type": "object",
+      "description": "Article body in three representations. Render whichever the blog needs.",
+      "required": ["markdown", "text"],
+      "properties": {
+        "markdown": { "type": "string", "description": "Cleaned Markdown (links resolved, share/ads stripped)." },
+        "text":     { "type": "string", "description": "Plain text, paragraphs separated by newlines." },
+        "html":     { "type": ["string", "null"], "description": "Cleaned inner HTML (whitelisted attrs only). null when run with --no-html." }
+      }
+    },
+    "images": {
+      "type": "array",
+      "description": "Inline images found in the body (absolute URLs).",
+      "items": {
+        "type": "object",
+        "required": ["url"],
+        "properties": {
+          "url":     { "type": "string", "format": "uri" },
+          "alt":     { "type": ["string", "null"] },
+          "caption": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "embeds": {
+      "type": "array",
+      "description": "Embedded media (YouTube/Vimeo/Twitch iframes, etc.).",
+      "items": {
+        "type": "object",
+        "required": ["type", "url"],
+        "properties": {
+          "type":     { "type": "string", "description": "e.g. 'iframe'." },
+          "url":      { "type": "string", "format": "uri" },
+          "provider": { "type": ["string", "null"], "description": "youtube | vimeo | twitch | null." }
+        }
+      }
+    },
+    "word_count":       { "type": "integer", "minimum": 0 },
+    "reading_time_min": { "type": "integer", "minimum": 1, "description": "Estimated minutes at 200 wpm." },
+    "seo": {
+      "type": "object",
+      "description": "SEO-relevant metadata harvested from the page.",
+      "properties": {
+        "meta_title":       { "type": ["string", "null"] },
+        "meta_description": { "type": ["string", "null"] },
+        "keywords":         { "type": "array", "items": { "type": "string" } },
+        "canonical_url":    { "type": ["string", "null"], "format": "uri" },
+        "open_graph":       { "type": "object", "description": "All og:* tags (key without prefix)." },
+        "twitter":          { "type": "object", "description": "All twitter:* tags (key without prefix)." },
+        "json_ld":          { "type": "array", "items": { "type": "object" }, "description": "Raw JSON-LD objects from the page." }
+      }
+    },
+    "attribution": {
+      "type": "object",
+      "description": "Source credit + reuse guidance.",
+      "properties": {
+        "source_name": { "type": ["string", "null"] },
+        "source_url":  { "type": ["string", "null"], "format": "uri" },
+        "author":      { "type": ["string", "null"] },
+        "note":        { "type": "string", "description": "Reuse/SEO caution." }
+      }
+    },
+    "scraper": {
+      "type": "object",
+      "description": "Provenance of this record.",
+      "properties": {
+        "name":           { "type": "string" },
+        "version":        { "type": "string" },
+        "strategy":       { "type": "string" },
+        "parser":         { "type": "string" },
+        "markdown_engine":{ "type": "string" }
+      }
+    }
+  }
+}
